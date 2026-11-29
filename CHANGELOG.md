@@ -7,6 +7,10 @@ is the one a tag must match.
 
 ## [Unreleased]
 
+### Changed
+
+- github.com/ulikunitz/xz v0.5.18 (was v0.5.17).
+
 ## [0.2.4] - 2026-11-26
 
 ### Changed
