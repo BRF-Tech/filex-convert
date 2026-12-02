@@ -196,6 +196,16 @@ func buildEdges() []Edge {
 	pairwise(subs, subs, FFmpeg, 1.3, setOf("srt", "vtt", "ass"), nil, "")
 
 	// ── ImageMagick ──
+	//
+	// ⚠ ImageMagick reads pictures only: no edge here has PDF, PostScript,
+	// EPS or SVG as its source. filex 0.63 runs ImageMagick under its own
+	// security policy (filex task #387), which refuses to read the
+	// Ghostscript family (PS, EPS, PDF, ...) and starts no delegate, so
+	// rsvg-convert is not reached either (the full image's ImageMagick has
+	// no SVG renderer of its own). Those sources go to poppler, Ghostscript
+	// and rsvg below; SVG → JPEG/WebP is rsvg's PNG then the sandbox's own
+	// encoder. Writing a PDF from pictures stays here (the policy allows
+	// it). TestImageMagickReadsPicturesOnly holds the rule.
 	rasters := []string{"png", "jpg", "gif", "bmp", "tiff", "webp"}
 	magickOnly := []string{"heic", "psd", "avif", "xcf", "dds", "exr"}
 	lossyRaster := setOf("jpg", "gif", "webp", "avif")
@@ -214,13 +224,6 @@ func buildEdges() []Edge {
 	}
 	add(
 		Edge{From: "ico", To: "png", Engine: ImageMagick, Cost: 1.5},
-		Edge{From: "svg", To: "png", Engine: ImageMagick, Cost: 1.3, Options: []string{options.DPI}},
-		Edge{From: "svg", To: "jpg", Engine: ImageMagick, Cost: 1.3, Lossy: true, Options: []string{options.DPI, options.Quality}},
-		Edge{From: "svg", To: "webp", Engine: ImageMagick, Cost: 1.3, Lossy: true, Options: []string{options.DPI, options.Quality}},
-		Edge{From: "pdf", To: "png", Engine: ImageMagick, Cost: 1.5, Lossy: true, Options: []string{options.DPI, options.Pages}, Multi: true},
-		Edge{From: "pdf", To: "jpg", Engine: ImageMagick, Cost: 1.5, Lossy: true, Options: []string{options.DPI, options.Pages, options.Quality}, Multi: true},
-		Edge{From: "eps", To: "png", Engine: ImageMagick, Cost: 1.5, Lossy: true, Options: []string{options.DPI}},
-		Edge{From: "ps", To: "png", Engine: ImageMagick, Cost: 1.5, Lossy: true, Options: []string{options.DPI}, Multi: true},
 	)
 
 	// ── The office engine (ONLYOFFICE, filex 0.50) ──

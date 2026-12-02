@@ -27,7 +27,7 @@ var notOffered = [][2]string{
 	{"OTF (CFF outlines) → TTF", "the outlines would have to be converted from cubic to quadratic curves; renaming would produce a broken font. TTF → OTF is offered (an OpenType file may carry TrueType outlines)."},
 	{"HEIC / AVIF / DDS / EXR / XCF / PSD *writing* without ImageMagick", "no pure-Go encoders exist for HEIF, and PSD/XCF writers make little sense for a converter; with ImageMagick, PSD, DDS, EXR and AVIF are written. HEIC writing needs libheif, which even ImageMagick builds rarely carry - not offered."},
 	{"Animated PNG / WebP decoding in pure Go", "Go's codecs read one frame; animated conversions run through ffmpeg."},
-	{"SVG rasterising without an engine", "an SVG renderer is a browser engine; SVG → PNG/PDF needs rsvg or ImageMagick. The other direction (raster → SVG) wraps the bitmap; it is not a vector trace."},
+	{"SVG rasterising without an engine", "an SVG renderer is a browser engine; SVG → PNG/PDF/PostScript/EPS needs rsvg, and SVG → JPEG/WebP is rsvg's PNG re-encoded in the sandbox. ImageMagick does not read SVG for filex (filex 0.63 runs it under a policy that starts no delegate). The other direction (raster → SVG) wraps the bitmap; it is not a vector trace."},
 	{"Image → vector trace (potrace)", "not offered; raster → SVG embeds the bitmap."},
 	{"OCR (image / scanned PDF → text)", "no OCR engine on the host; PDF → TXT extracts the text layer only."},
 	{"Text → speech, MIDI, trackers, game and 3D formats, source-code transpilers, SQLite dumps", "outside the scope of a file converter for documents, media, data and archives; the old converter's niche handlers are not replicated."},

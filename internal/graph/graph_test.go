@@ -344,3 +344,83 @@ func TestRouteString(t *testing.T) {
 		t.Errorf("String() = %q", s)
 	}
 }
+
+// filex 0.63 runs ImageMagick under its own policy (filex task #387): it
+// reads no PDF, PostScript or EPS and starts no delegate, so it reads no SVG
+// either (the full image's ImageMagick has no SVG renderer of its own; it
+// handed SVG to rsvg-convert). An ImageMagick edge from one of those would
+// be offered here and fail on every server running filex 0.63.
+func TestImageMagickReadsPicturesOnly(t *testing.T) {
+	refused := map[string]bool{"pdf": true, "ps": true, "eps": true, "svg": true}
+	for _, e := range Edges() {
+		if e.Engine != ImageMagick {
+			continue
+		}
+		if refused[e.From] {
+			t.Errorf("edge %s: filex's ImageMagick policy refuses to read %s", e.Key(), e.From)
+		}
+		if e.Multi {
+			t.Errorf("edge %s: an ImageMagick edge with pages reads a document", e.Key())
+		}
+	}
+	// writing a PDF from pictures is allowed by the policy and stays
+	found := false
+	for _, e := range Direct("jpg", "pdf") {
+		if e.Engine == ImageMagick {
+			found = true
+		}
+	}
+	if !found {
+		t.Error("jpg→pdf through ImageMagick should remain (the policy lets it write PDF)")
+	}
+}
+
+// SVG reaches JPEG and WebP through rsvg's PNG and the sandbox's encoders,
+// and PDF/PostScript/EPS pages through poppler and Ghostscript. With
+// ImageMagick alone none of them has a route, and the engine named as
+// missing is the one that does the work, never ImageMagick.
+func TestDocumentAndVectorSourcesAvoidImageMagick(t *testing.T) {
+	for _, to := range []string{"png", "jpg", "webp", "gif", "tiff"} {
+		r, err := Route("svg", to, AllEngines())
+		if err != nil {
+			t.Fatalf("svg→%s: %v", to, err)
+		}
+		if r[0].Engine != RSVG {
+			t.Errorf("svg→%s should start with rsvg, got %s", to, r)
+		}
+		for _, e := range r {
+			if e.Engine == ImageMagick && e.From == "svg" {
+				t.Errorf("svg→%s reads the SVG with ImageMagick: %s", to, r)
+			}
+		}
+	}
+	// rsvg alone is enough: its PNG, then the sandbox's own encoder
+	for _, to := range []string{"jpg", "webp"} {
+		r, err := Route("svg", to, map[string]bool{RSVG: true})
+		if err != nil || len(r) != 2 || r[0].Key() != "svg>png@rsvg" || r[1].Engine != PureGo {
+			t.Errorf("svg→%s with rsvg alone = %s %v (rsvg PNG, then the sandbox's encoder)", to, r, err)
+		}
+	}
+	for _, c := range [][2]string{{"svg", "jpg"}, {"svg", "webp"}, {"svg", "png"}, {"pdf", "png"}, {"pdf", "jpg"}, {"eps", "png"}, {"ps", "png"}} {
+		_, err := Route(c[0], c[1], map[string]bool{ImageMagick: true})
+		var nre *NoRouteError
+		if !errors.As(err, &nre) {
+			t.Errorf("%s→%s with ImageMagick alone should have no route, got %v", c[0], c[1], err)
+			continue
+		}
+		if len(nre.MissingEngines) == 0 {
+			t.Errorf("%s→%s: the missing engine should be named", c[0], c[1])
+		}
+		for _, m := range nre.MissingEngines {
+			if m == ImageMagick {
+				t.Errorf("%s→%s names ImageMagick as missing: %v", c[0], c[1], nre.MissingEngines)
+			}
+		}
+	}
+	for _, c := range [][3]string{{"pdf", "png", Poppler}, {"pdf", "jpg", Poppler}, {"eps", "png", Ghostscript}, {"ps", "png", Ghostscript}} {
+		r, err := Route(c[0], c[1], AllEngines())
+		if err != nil || len(r) != 1 || r[0].Engine != c[2] {
+			t.Errorf("%s→%s = %s %v, want one %s step", c[0], c[1], r, err, c[2])
+		}
+	}
+}

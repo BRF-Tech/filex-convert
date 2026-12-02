@@ -1,6 +1,7 @@
 package engines
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -87,10 +88,6 @@ var golden = []struct {
 		"in.png -define icon:auto-resize=256,128,64,48,32,16 out.ico", []string{"out.ico"}},
 	{"jpg→pdf", "jpg", "pdf", graph.ImageMagick, nil,
 		"in.jpg -compress jpeg -quality 92 out.pdf", []string{"out.pdf"}},
-	{"svg→png magick", "svg", "png", graph.ImageMagick, options.Options{"dpi": 300},
-		"-density 300 -background none in.svg out.png", []string{"out.png"}},
-	{"pdf→png magick pages 2-3", "pdf", "png", graph.ImageMagick, options.Options{"pages": "2-3"},
-		"-density 150 in.pdf[1-2] -scene 1 out-%d.png", nil},
 	{"xcf→png", "xcf", "png", graph.ImageMagick, nil,
 		"in.xcf -flatten out.png", []string{"out.png"}},
 	{"ico→png magick", "ico", "png", graph.ImageMagick, nil,
@@ -274,5 +271,26 @@ func TestNames(t *testing.T) {
 	}
 	if OutputName("out", "jpg") != "out.jpg" {
 		t.Error("OutputName")
+	}
+}
+
+// filex 0.63's ImageMagick policy refuses to read PDF, PostScript, EPS and
+// SVG (filex task #387). The edge table has no such ImageMagick edge; the
+// builder refuses one too, so an edge added by mistake fails in the tests
+// and not on every server.
+func TestMagickRefusesDocumentAndVectorSources(t *testing.T) {
+	for _, from := range []string{"pdf", "ps", "eps", "svg"} {
+		e := graph.Edge{From: from, To: "png", Engine: graph.ImageMagick, Cost: 1}
+		if _, err := Build(e, InputName(from), "out", nil); !errors.Is(err, ErrMagickSource) {
+			t.Errorf("%s→png through ImageMagick: err %v, want ErrMagickSource", from, err)
+		}
+	}
+	e := graph.Edge{From: "tiff", To: "png", Engine: graph.ImageMagick, Cost: 1, Multi: true}
+	if _, err := Build(e, InputName("tiff"), "out", nil); !errors.Is(err, ErrMagickSource) {
+		t.Errorf("an ImageMagick edge with pages: err %v, want ErrMagickSource", err)
+	}
+	// pictures still build
+	if _, err := Build(edge("png", "pdf", graph.ImageMagick), "in.png", "out", nil); err != nil {
+		t.Errorf("png→pdf through ImageMagick: %v", err)
 	}
 }

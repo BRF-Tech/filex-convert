@@ -7,6 +7,22 @@ is the one a tag must match.
 
 ## [Unreleased]
 
+### Changed
+
+- **ImageMagick reads pictures only: PDF, PostScript, EPS and SVG go to
+  poppler, Ghostscript and rsvg.** filex 0.63 runs ImageMagick under its own
+  security policy, which refuses to read PDF, PostScript and EPS and starts
+  no helper program, so the SVG ImageMagick used to hand to rsvg-convert is
+  refused too. The ImageMagick edges SVG → PNG/JPEG/WebP, PDF → PNG/JPEG,
+  EPS → PNG and PostScript → PNG are gone, on every filex version: SVG →
+  JPEG/WebP (and the other rasters) is now rsvg's PNG re-encoded in the
+  sandbox, PDF pages are poppler's with Ghostscript as the one retry, and
+  PostScript/EPS pages are Ghostscript's. A server with ImageMagick but
+  without rsvg, poppler or Ghostscript no longer offers these targets; the
+  format step names the engine that would. Writing a PDF from pictures
+  through ImageMagick stays (the policy allows it). MATRIX.md: 1214 direct
+  edges, was 1221.
+
 ## [0.2.5] - 2026-11-29
 
 ### Changed

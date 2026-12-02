@@ -73,15 +73,22 @@ generated from the code into [MATRIX.md](MATRIX.md).
 | SRT, WebVTT, ASS | each other | ffmpeg |
 | HEIC, PSD, XCF, DDS, EXR, AVIF | PNG, JPEG, WebP, TIFF, BMP, GIF | ImageMagick |
 | Rasters | AVIF, PSD, DDS, EXR | ImageMagick |
-| SVG | PNG, PDF, PostScript, EPS | rsvg (ImageMagick for PNG/JPEG/WebP) |
+| SVG | PNG, PDF, PostScript, EPS | rsvg; JPEG, WebP and the other rasters are rsvg's PNG re-encoded in the sandbox |
 | Word (.docx, .doc), ODT, RTF | PDF, DOCX, ODT, RTF, HTML, TXT, EPUB | office engine (ONLYOFFICE; PDF/A optional) - layout-faithful; the sandbox does the same without it, text and tables only |
 | HTML, TXT, EPUB | PDF, DOCX, ODT | office engine |
 | Excel (.xlsx), ODS, CSV | PDF, XLSX, ODS, CSV | office engine (HTML from a spreadsheet is the sandbox's: ONLYOFFICE does not make it) |
 | PowerPoint (.pptx), ODP | PDF, PPTX, ODP | office engine |
 | PDF | PDF | Ghostscript (compression presets *screen / ebook / printer / prepress*, PDF/A) → `name.compressed.pdf` / `name.pdfa.pdf` |
-| PDF | PNG, JPEG, TIFF | poppler (dpi, page range; one file per page); Ghostscript and ImageMagick as fallbacks |
+| PDF | PNG, JPEG, TIFF | poppler (dpi, page range; one file per page); Ghostscript as the fallback |
 | PDF | TXT, SVG, EPS, PostScript | poppler (Ghostscript for TXT/EPS/PS) |
 | PostScript, EPS | PDF, PNG, JPEG | Ghostscript |
+
+ImageMagick reads pictures only. filex 0.63 runs it under its own security
+policy, which refuses PDF, PostScript and EPS and starts no helper program,
+so ImageMagick no longer reads SVG either. This app sends those files to
+poppler, Ghostscript and rsvg, whatever the filex version. A server
+without them converts no PDF, PostScript, EPS or SVG to pictures, and the
+format step names the engine that would.
 
 Not offered, with reasons: PDF → Word (no engine path that keeps a document
 a document), MOBI/AZW3, 7z, WOFF2, OCR, vector tracing, several-sheet
@@ -187,7 +194,7 @@ into an archive keeps its name as the member's name.
 | Engine outputs | 64 files per run | the host's cap; frame extraction stops there |
 | Job | 15 minutes | the action's `limits.timeout_s`; each engine step asks for 5-14 minutes of that |
 | Route | 3 steps | anything longer is a conversion nobody asked for |
-| Retry | once | when an engine step fails, the planner tries one alternative route that avoids the failed edge (poppler → Ghostscript → ImageMagick for PDF pages, the office engine → pure Go for Word) |
+| Retry | once | when an engine step fails, the planner tries one alternative route that avoids the failed edge (poppler → Ghostscript for PDF pages, the office engine → pure Go for Word) |
 | Module | 15.7 MiB | the wasm; the build script warns above 8 MiB and fails above 24 MiB (filex itself accepts up to 64 MiB) |
 
 Document fidelity in the sandbox is "text, structure and tables": headings,

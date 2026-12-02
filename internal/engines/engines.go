@@ -344,26 +344,23 @@ func jpegScale(q int) int {
 
 // ── ImageMagick ──
 
+// ErrMagickSource is answered for an ImageMagick edge whose source is one
+// filex's ImageMagick policy refuses to read (filex 0.63, task #387): the
+// Ghostscript family and SVG. The edge table has none; this keeps a future
+// edge from reaching the server only to fail there.
+var ErrMagickSource = errors.New("engines: ImageMagick does not read this source under filex's policy; poppler, Ghostscript or rsvg does")
+
+// magickRefused are the sources ImageMagick does not read for filex.
+var magickRefused = map[string]bool{"pdf": true, "ps": true, "eps": true, "svg": true}
+
 func magick(e graph.Edge, in, stem string, o options.Options) (Invocation, error) {
+	if magickRefused[e.From] || e.Multi {
+		return Invocation{}, fmt.Errorf("%w: %s", ErrMagickSource, e.Key())
+	}
 	out := OutputName(stem, e.To)
 	var args []string
-	switch e.From {
-	case "pdf", "ps", "eps", "svg":
-		args = append(args, "-density", itoa(clamp(o.Int(options.DPI), 36, 600)))
-		if e.From == "svg" {
-			args = append(args, "-background", "none")
-		}
-	}
 	src := in
 	switch e.From {
-	case "pdf":
-		if pr, err := options.ParsePages(o.String(options.Pages)); err == nil && pr.First > 0 {
-			last := pr.Last
-			if last == 0 {
-				last = 9999
-			}
-			src = in + "[" + itoa(pr.First-1) + "-" + itoa(last-1) + "]"
-		}
 	case "ico", "dds":
 		src = in + "[0]"
 	}
@@ -389,11 +386,6 @@ func magick(e graph.Edge, in, stem string, o options.Options) (Invocation, error
 		args = append(args, "-compress", "jpeg", "-quality", "92")
 	case "dds":
 		args = append(args, "-define", "dds:compression=dxt5")
-	}
-	if e.Multi {
-		// page files come back as <stem>-0.png, <stem>-1.png, …
-		args = append(args, "-scene", "1", stem+"-%d."+ext(e.To))
-		return Invocation{Args: args, TimeoutS: 600}, nil
 	}
 	args = append(args, out)
 	return Invocation{Args: args, Outputs: []string{out}, TimeoutS: 300}, nil
