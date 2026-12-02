@@ -7,6 +7,8 @@ is the one a tag must match.
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-02
+
 ### Changed
 
 - **ImageMagick reads pictures only: PDF, PostScript, EPS and SVG go to
@@ -279,6 +281,7 @@ offered with the reason for each, is `MATRIX.md`.
   conversion end to end and golden screens.
 
 [Unreleased]: https://github.com/BRF-Tech/filex-convert/compare/v0.2.1...HEAD
+[0.2.6]: https://github.com/BRF-Tech/filex-convert/releases/tag/v0.2.6
 [0.2.5]: https://github.com/BRF-Tech/filex-convert/releases/tag/v0.2.5
 [0.2.4]: https://github.com/BRF-Tech/filex-convert/releases/tag/v0.2.4
 [0.2.3]: https://github.com/BRF-Tech/filex-convert/releases/tag/v0.2.3
