@@ -7,6 +7,10 @@ is the one a tag must match.
 
 ## [Unreleased]
 
+### Changed
+
+- golang.org/x/text v0.45.0 (was v0.44.0).
+
 ## [0.2.6] - 2026-12-02
 
 ### Changed
