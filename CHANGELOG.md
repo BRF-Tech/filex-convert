@@ -7,6 +7,10 @@ is the one a tag must match.
 
 ## [Unreleased]
 
+### Changed
+
+- github.com/klauspost/compress v1.21.0 (was v1.20.5).
+
 ## [0.2.7] - 2026-12-10
 
 ### Changed
