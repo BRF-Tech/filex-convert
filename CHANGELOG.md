@@ -7,6 +7,10 @@ is the one a tag must match.
 
 ## [Unreleased]
 
+### Changed
+
+- github.com/yuin/goldmark v1.8.8 (was v1.8.7).
+
 ## [0.2.8] - 2026-12-14
 
 ### Changed

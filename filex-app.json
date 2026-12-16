@@ -140,6 +140,6 @@
   },
   "wasm": {
     "url": "https://github.com/BRF-Tech/filex-convert/releases/download/{tag}/plugin.wasm",
-    "sha256": "0c4f8feab800639e29c9e20e28f51d313a71d87bf40b1525a22bd20a454aa431"
+    "sha256": "442c252067918eb27f3de9eedd5ce18775989f9c2acda9a57aadc12efe4be482"
   }
 }
