@@ -7,6 +7,8 @@ is the one a tag must match.
 
 ## [Unreleased]
 
+## [0.2.9] - 2026-12-16
+
 ### Changed
 
 - github.com/yuin/goldmark v1.8.8 (was v1.8.7).
@@ -297,6 +299,7 @@ offered with the reason for each, is `MATRIX.md`.
   conversion end to end and golden screens.
 
 [Unreleased]: https://github.com/BRF-Tech/filex-convert/compare/v0.2.1...HEAD
+[0.2.9]: https://github.com/BRF-Tech/filex-convert/releases/tag/v0.2.9
 [0.2.8]: https://github.com/BRF-Tech/filex-convert/releases/tag/v0.2.8
 [0.2.7]: https://github.com/BRF-Tech/filex-convert/releases/tag/v0.2.7
 [0.2.6]: https://github.com/BRF-Tech/filex-convert/releases/tag/v0.2.6
