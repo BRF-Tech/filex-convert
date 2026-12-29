@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "name": "convert",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "label": {
     "en": "Convert",
     "tr": "Dönüştür",
@@ -140,6 +140,6 @@
   },
   "wasm": {
     "url": "https://github.com/BRF-Tech/filex-convert/releases/download/{tag}/plugin.wasm",
-    "sha256": "42308cd0c1609be537546bf5207f73702746c6846a50d5a7c12e1c603f4031a5"
+    "sha256": "d054c000a198a86a91b4adc15914058a5e6bbb89a24a76e9479fcb39d0d33278"
   }
 }
