@@ -7,6 +7,10 @@ is the one a tag must match.
 
 ## [Unreleased]
 
+### Changed
+
+- github.com/nwaples/rardecode/v2 v2.4.8 (was v2.4.7).
+
 ## [0.2.10] - 2026-12-29
 
 ### Changed

@@ -9,7 +9,7 @@ require (
 	github.com/HugoSmits86/nativewebp v1.3.0
 	github.com/brf-tech/filex/backend v0.50.0
 	github.com/klauspost/compress v1.21.0
-	github.com/nwaples/rardecode/v2 v2.4.7
+	github.com/nwaples/rardecode/v2 v2.4.8
 	github.com/ulikunitz/xz v0.5.18
 	github.com/yuin/goldmark v1.8.8
 	golang.org/x/image v0.49.0
