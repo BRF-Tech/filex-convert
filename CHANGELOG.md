@@ -7,6 +7,8 @@ is the one a tag must match.
 
 ## [Unreleased]
 
+## [0.2.11] - 2027-01-01
+
 ### Changed
 
 - github.com/nwaples/rardecode/v2 v2.4.8 (was v2.4.7).
@@ -309,6 +311,7 @@ offered with the reason for each, is `MATRIX.md`.
   conversion end to end and golden screens.
 
 [Unreleased]: https://github.com/BRF-Tech/filex-convert/compare/v0.2.1...HEAD
+[0.2.11]: https://github.com/BRF-Tech/filex-convert/releases/tag/v0.2.11
 [0.2.10]: https://github.com/BRF-Tech/filex-convert/releases/tag/v0.2.10
 [0.2.9]: https://github.com/BRF-Tech/filex-convert/releases/tag/v0.2.9
 [0.2.8]: https://github.com/BRF-Tech/filex-convert/releases/tag/v0.2.8
